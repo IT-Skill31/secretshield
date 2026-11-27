@@ -42,6 +42,9 @@ export function scoreAssignedValue(
   const minLength = category === "password" ? 4 : 8;
   if (value.length < minLength) return undefined;
   if (isLikelyNonSecretValue(value)) return undefined;
+  // Short lowercase words under password-like names are usually enum values
+  // ("high", "plain", "bcrypt"), not credentials.
+  if (value.length < 8 && /^[a-z]+$/.test(value)) return undefined;
 
   const hasDigit = /\d/.test(value);
   const hasLetter = /[A-Za-z]/.test(value);

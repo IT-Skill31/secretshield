@@ -1,0 +1,50 @@
+{
+  "name": "@nodesolve/secret-shield-cli",
+  "version": "0.1.0",
+  "description": "Command-line scanner for SecretShield: detect and redact secrets locally before sharing code with an LLM.",
+  "license": "Apache-2.0",
+  "type": "module",
+  "keywords": [
+    "secrets",
+    "scanner",
+    "cli",
+    "redaction",
+    "security",
+    "sarif"
+  ],
+  "engines": {
+    "node": ">=22.12.0"
+  },
+  "bin": {
+    "secretshield": "./dist/bin.js"
+  },
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    }
+  },
+  "files": [
+    "dist",
+    "README.md",
+    "LICENSE"
+  ],
+  "publishConfig": {
+    "access": "public",
+    "provenance": true
+  },
+  "scripts": {
+    "build": "tsup",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@nodesolve/secret-shield": "workspace:*"
+  },
+  "devDependencies": {
+    "@types/node": "22.20.7",
+    "tsup": "9.0.0",
+    "typescript": "6.0.3",
+    "vitest": "5.1.2"
+  }
+}

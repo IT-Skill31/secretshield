@@ -1,7 +1,7 @@
 import { shannonEntropy } from "../entropy/shannon.js";
 import { BASE_CONFIDENCE, assignedValueCandidate } from "../scoring/assigned.js";
 import type { SecretCategory } from "../types.js";
-import { isLikelyNonSecretValue } from "./names.js";
+import { isLikelyNonSecretValue, isSequential } from "./names.js";
 import type { Candidate, DetectionRule, ExtractContext } from "./types.js";
 
 /*
@@ -84,7 +84,13 @@ function highEntropyExtractor(match: RegExpExecArray, context: ExtractContext): 
   if (!span) return [];
   if (!/[a-z]/.test(value) || !/[A-Z]/.test(value) || !/\d/.test(value)) return [];
   if (isLikelyNonSecretValue(value)) return [];
-  if (HIGH_ENTROPY_EXCLUSIONS.some((p) => p.test(value)) || looksLikeWords(value)) return [];
+  if (
+    HIGH_ENTROPY_EXCLUSIONS.some((p) => p.test(value)) ||
+    looksLikeWords(value) ||
+    isSequential(value)
+  ) {
+    return [];
+  }
   const entropy = shannonEntropy(value);
   const threshold = Math.min(4.2, Math.log2(value.length) * 0.85);
   if (entropy < threshold) return [];
@@ -318,7 +324,7 @@ export const BUILTIN_RULES: readonly DetectionRule[] = [
     maskPolicy: "public-prefix",
     // name ["']? (= | == | : | := | =>) "value" | 'value' | `value`
     pattern:
-      /(?<![\w$.-])([A-Za-z_$][\w$.-]{0,127})["']?[ \t]{0,16}(?::=|=>|==?|:)[ \t]{0,16}(?:"([^"\r\n]{1,1024})"|'([^'\r\n]{1,1024})'|`([^`$\r\n]{1,1024})`)/dg,
+      /(?<![\w$.@/-])([A-Za-z_$][\w$.-]{0,127})["']?[ \t]{0,16}(?::=|=>|==?|:)[ \t]{0,16}(?:"([^"\r\n]{1,1024})"|'([^'\r\n]{1,1024})'|`([^`$\r\n]{1,1024})`)/dg,
     extract: assignmentExtractor(
       "sensitive-assignment-quoted",
       BASE_CONFIDENCE.regexQuoted,

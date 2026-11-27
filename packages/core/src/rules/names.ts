@@ -65,6 +65,25 @@ const BENIGN_LAST_TOKENS = new Set([
   "id",
   "ids",
   "index",
+  "end",
+  "start",
+  "prefix",
+  "suffix",
+  "separator",
+  "delimiter",
+  "char",
+  "chars",
+  "re",
+  "regexp",
+  "level",
+  "severity",
+  "mode",
+  "kind",
+  "param",
+  "env",
+  "var",
+  "location",
+  "source",
 ]);
 
 const PASSWORD_TOKENS = new Set(["password", "passwd", "pwd", "pass", "passphrase", "passcode"]);
@@ -74,6 +93,8 @@ const PASSWORD_TOKENS = new Set(["password", "passwd", "pwd", "pass", "passphras
  * name does not suggest a secret.
  */
 export function classifySensitiveName(name: string): SecretCategory | undefined {
+  // Package names and paths (`@scope/secret-utils`, `config/secrets`) are not variables.
+  if (name.includes("/") || name.startsWith("@")) return undefined;
   const tokens = tokenizeIdentifier(name);
   if (tokens.length === 0) return undefined;
   const last = tokens[tokens.length - 1];
@@ -158,5 +179,21 @@ export function isLikelyNonSecretValue(value: string): boolean {
   if (/^[A-Za-z_$][\w$]*(?:\.[A-Za-z_$][\w$]*)+$/.test(value)) return true;
   // SCREAMING_CASE constant references
   if (/^[A-Z_][A-Z0-9_]*$/.test(value) && value.includes("_")) return true;
+  // Regular-expression sources
+  if (/^\(\?[:!=<]|^\^.*\$$|\[\^?[A-Za-z0-9]-[A-Za-z0-9]/.test(value)) return true;
   return false;
+}
+
+/**
+ * True for alphabets and keyboard-like runs ("ABCDEFG…0123456789",
+ * "abcdef123456"): most adjacent characters have consecutive codes.
+ */
+export function isSequential(value: string): boolean {
+  if (value.length < 6) return false;
+  let consecutive = 0;
+  for (let i = 1; i < value.length; i++) {
+    const delta = value.charCodeAt(i) - value.charCodeAt(i - 1);
+    if (delta === 1 || delta === -1) consecutive++;
+  }
+  return consecutive / (value.length - 1) >= 0.6;
 }
