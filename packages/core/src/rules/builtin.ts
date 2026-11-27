@@ -1,7 +1,7 @@
 import { shannonEntropy } from "../entropy/shannon.js";
-import type { SecretCategory, Severity } from "../types.js";
-import { classifySensitiveName, isLikelyNonSecretValue } from "./names.js";
-import { publicPrefixOf } from "./prefixes.js";
+import { BASE_CONFIDENCE, assignedValueCandidate } from "../scoring/assigned.js";
+import type { SecretCategory } from "../types.js";
+import { isLikelyNonSecretValue } from "./names.js";
 import type { Candidate, DetectionRule, ExtractContext } from "./types.js";
 
 /*
@@ -12,18 +12,6 @@ import type { Candidate, DetectionRule, ExtractContext } from "./types.js";
 
 /** Characters that may continue a token; used as a right boundary. */
 const TOKEN_END = "(?![A-Za-z0-9_-])";
-
-const SEVERITY_BY_CATEGORY: Record<SecretCategory, Severity> = {
-  "api-key": "high",
-  "client-secret": "high",
-  password: "high",
-  jwt: "high",
-  "oauth-token": "high",
-  "private-key": "critical",
-  "database-credential": "critical",
-  "cloud-credential": "critical",
-  custom: "medium",
-};
 
 const DATABASE_SCHEMES = new Set([
   "postgres",
@@ -46,37 +34,6 @@ function groupSpan(match: RegExpExecArray, group: number): [number, number] | un
   return span ? [span[0], span[1]] : undefined;
 }
 
-/** Contextual score for a value assigned to a sensitive name (spec §4.4). */
-function scoreAssignedValue(
-  value: string,
-  category: SecretCategory,
-  base: number,
-  context: ExtractContext,
-): number | undefined {
-  const minLength = category === "password" ? 4 : 8;
-  if (value.length < minLength) return undefined;
-  if (isLikelyNonSecretValue(value)) return undefined;
-
-  const hasDigit = /\d/.test(value);
-  const hasLetter = /[A-Za-z]/.test(value);
-  let score = base;
-
-  if (category === "password") score += 10;
-  if (publicPrefixOf(value) !== undefined) score += 15;
-  if (hasDigit && hasLetter) score += 5;
-
-  if (context.entropy) {
-    const entropy = shannonEntropy(value);
-    if (entropy >= 3.5) score += 15;
-    else if (entropy >= 3.0) score += 10;
-    else if (entropy < 2.0) score -= 15;
-    // Non-password names holding low-entropy plain words are usually not secrets.
-    if (category !== "password" && entropy < 3.0 && !hasDigit) return undefined;
-  }
-
-  return Math.max(0, Math.min(95, score));
-}
-
 function assignmentExtractor(
   ruleId: string,
   base: number,
@@ -86,31 +43,63 @@ function assignmentExtractor(
   return (match: RegExpExecArray, context: ExtractContext): Candidate[] => {
     const name = match[nameGroup];
     if (name === undefined) return [];
-    const category = classifySensitiveName(name);
-    if (category === undefined) return [];
-
     const valueGroup = valueGroups.find((g) => match[g] !== undefined);
     if (valueGroup === undefined) return [];
     const value = match[valueGroup] ?? "";
     const span = groupSpan(match, valueGroup);
     if (!span) return [];
-
-    const confidence = scoreAssignedValue(value, category, base, context);
-    if (confidence === undefined) return [];
-
-    return [
-      {
-        start: span[0],
-        end: span[1],
-        ruleId,
-        category,
-        severity: SEVERITY_BY_CATEGORY[category],
-        confidence,
-        maskPolicy: "public-prefix",
-        propagate: true,
-      },
-    ];
+    const candidate = assignedValueCandidate(name, value, span[0], base, ruleId, context);
+    return candidate ? [candidate] : [];
   };
+}
+
+/** Integrity hashes, data URIs and similar high-entropy strings that are not secrets. */
+const HIGH_ENTROPY_EXCLUSIONS: readonly RegExp[] = [
+  /^(?:sha1|sha256|sha384|sha512|md5)[-:]/i,
+  /^[0-9a-f]+$/i, // hex digests, commit SHAs (named hex secrets are caught by assignment rules)
+  /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i, // UUID
+  /^[a-z]+(?:[_.-][a-z0-9]+)+$/, // snake_case / dotted.names / kebab-case
+];
+
+/**
+ * True for identifiers made of words, e.g. `ThisIsAVeryLongComponentName2`
+ * or `getUserProfileHTTPHandler`: most case-split segments are word-like.
+ */
+function looksLikeWords(value: string): boolean {
+  if (!/^[A-Za-z][A-Za-z]*\d{0,4}$/.test(value)) return false;
+  const segments = value.replace(/\d+$/, "").split(/(?=[A-Z][a-z])|(?<=[a-z])(?=[A-Z])/);
+  const wordLike = segments.filter((s) => /^[A-Z]?[a-z]{2,}$/.test(s) || /^[A-Z]{1,5}$/.test(s));
+  return wordLike.length / segments.length >= 0.8;
+}
+
+/**
+ * Detects random-looking quoted strings regardless of the variable name
+ * (spec §4.3). Entropy is only a weak signal, so these findings stay in the
+ * "suspicious" band unless another rule confirms them.
+ */
+function highEntropyExtractor(match: RegExpExecArray, context: ExtractContext): Candidate[] {
+  if (!context.entropy) return [];
+  const value = match[2] ?? "";
+  const span = groupSpan(match, 2);
+  if (!span) return [];
+  if (!/[a-z]/.test(value) || !/[A-Z]/.test(value) || !/\d/.test(value)) return [];
+  if (isLikelyNonSecretValue(value)) return [];
+  if (HIGH_ENTROPY_EXCLUSIONS.some((p) => p.test(value)) || looksLikeWords(value)) return [];
+  const entropy = shannonEntropy(value);
+  const threshold = Math.min(4.2, Math.log2(value.length) * 0.85);
+  if (entropy < threshold) return [];
+  return [
+    {
+      start: span[0],
+      end: span[1],
+      ruleId: "high-entropy-string",
+      category: "generic-secret",
+      severity: "medium",
+      confidence: entropy >= 4.5 ? 55 : 45,
+      maskPolicy: "full",
+      propagate: true,
+    },
+  ];
 }
 
 const PEM_BEGIN = /-----BEGIN (?:[A-Z0-9]{1,16} ){0,4}PRIVATE KEY(?: BLOCK)?-----/g;
@@ -330,7 +319,50 @@ export const BUILTIN_RULES: readonly DetectionRule[] = [
     // name ["']? (= | == | : | := | =>) "value" | 'value' | `value`
     pattern:
       /(?<![\w$.-])([A-Za-z_$][\w$.-]{0,127})["']?[ \t]{0,16}(?::=|=>|==?|:)[ \t]{0,16}(?:"([^"\r\n]{1,1024})"|'([^'\r\n]{1,1024})'|`([^`$\r\n]{1,1024})`)/dg,
-    extract: assignmentExtractor("sensitive-assignment-quoted", 60, 1, [2, 3, 4]),
+    extract: assignmentExtractor(
+      "sensitive-assignment-quoted",
+      BASE_CONFIDENCE.regexQuoted,
+      1,
+      [2, 3, 4],
+    ),
+  },
+  {
+    id: "authorization-header",
+    name: "HTTP Authorization header credential",
+    category: "oauth-token",
+    severity: "high",
+    baseConfidence: 85,
+    maskPolicy: "full",
+    keywords: ["authorization"],
+    pattern:
+      /\b(?:Proxy-)?Authorization["']?[ \t]{0,4}[:=][ \t]{0,4}["']?(?:Bearer|Basic|Token|Bot)[ \t]{1,4}([A-Za-z0-9._~+/=-]{8,8192})/dgi,
+    extract(match) {
+      const span = groupSpan(match, 1);
+      const value = match[1] ?? "";
+      if (!span || isLikelyNonSecretValue(value)) return [];
+      return [
+        {
+          start: span[0],
+          end: span[1],
+          ruleId: "authorization-header",
+          category: "oauth-token",
+          severity: "high",
+          confidence: 85,
+          maskPolicy: "public-prefix",
+          propagate: true,
+        },
+      ];
+    },
+  },
+  {
+    id: "high-entropy-string",
+    name: "High-entropy quoted string",
+    category: "generic-secret",
+    severity: "medium",
+    baseConfidence: 45,
+    maskPolicy: "full",
+    pattern: /(["'`])([A-Za-z0-9+/=_.~-]{20,1024})\1/dg,
+    extract: highEntropyExtractor,
   },
   {
     id: "sensitive-assignment-unquoted",
@@ -341,6 +373,11 @@ export const BUILTIN_RULES: readonly DetectionRule[] = [
     maskPolicy: "public-prefix",
     pattern:
       /^[ \t]{0,64}(?:export[ \t]{1,8})?(?:-[ \t]{1,8})?([A-Za-z_][\w.-]{0,127})[ \t]{0,16}[:=][ \t]{0,16}([^\s"'`#,;{}()[\]<>=][^\s"'`#,;{}()[\]<>]{0,1023})[ \t]{0,64}\r?$/dgm,
-    extract: assignmentExtractor("sensitive-assignment-unquoted", 55, 1, [2]),
+    extract: assignmentExtractor(
+      "sensitive-assignment-unquoted",
+      BASE_CONFIDENCE.regexUnquoted,
+      1,
+      [2],
+    ),
   },
 ];

@@ -107,10 +107,28 @@ export function classifySensitiveName(name: string): SecretCategory | undefined 
   ) {
     return "api-key";
   }
+  if (tokens.includes("authorization") || tokens.includes("bearer")) return "oauth-token";
   if (tokens.includes("secret") || tokens.includes("secrets")) return "client-secret";
   if (tokens.includes("token")) return "oauth-token";
   if (tokens.includes("credential") || tokens.includes("credentials")) return "client-secret";
   return undefined;
+}
+
+/**
+ * True when a value already contains a SecretShield mask (makes redaction
+ * idempotent and lets validate() re-scan redacted output).
+ */
+export function isAlreadyRedacted(value: string): boolean {
+  return /([*xX•_.-])\1{3}/.test(value) || /\[(?:REDACTED:|[A-Z_]{0,32}REDACTED\])/.test(value);
+}
+
+/**
+ * Splits `Bearer <credential>` / `Basic <credential>` / `Token <credential>`
+ * values. Returns the credential offset inside the value, or undefined.
+ */
+export function authSchemeCredentialOffset(value: string): number | undefined {
+  const match = /^(?:Bearer|Basic|Token|Bot)[ \t]{1,4}(?=\S{8,}$)/i.exec(value);
+  return match ? match[0].length : undefined;
 }
 
 const PLACEHOLDER_PATTERNS: readonly RegExp[] = [
@@ -121,6 +139,8 @@ const PLACEHOLDER_PATTERNS: readonly RegExp[] = [
   /^\$[A-Z_][A-Z0-9_]*$/, // $ENV_VAR
   /^([x*.\-_#])\1*$/i, // xxxx, ****, ....
   /^(?:changeme|change_me|password|secret|token|example|sample|dummy|test|null|none|nil|undefined|true|false|todo|redacted|hidden|empty|default)$/i,
+  // Type names used as placeholders in schemas and docs (OpenAPI, TypeScript, JSON Schema)
+  /^(?:string|number|integer|int|boolean|bool|object|array|any|unknown|str|uuid|date|datetime)$/i,
   /^(?:your|my|insert|enter|replace)[_-]/i,
 ];
 
@@ -130,6 +150,7 @@ const PLACEHOLDER_PATTERNS: readonly RegExp[] = [
  */
 export function isLikelyNonSecretValue(value: string): boolean {
   if (/\s/.test(value)) return true; // sentences, e.g. "Enter your password"
+  if (isAlreadyRedacted(value)) return true;
   if (PLACEHOLDER_PATTERNS.some((p) => p.test(value))) return true;
   if (/^(?:\/|\.\.?\/|~\/)/.test(value)) return true; // file paths
   if (/^[a-z][a-z0-9+.-]*:\/\/[^@]*$/i.test(value)) return true; // URL without credentials

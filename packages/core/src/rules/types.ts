@@ -10,6 +10,8 @@ export interface Candidate {
   confidence: number;
   maskPolicy: MaskPolicy;
   placeholder?: string;
+  /** The value is a YAML plain (unquoted) scalar: masks starting with a YAML indicator get quoted. */
+  yamlPlain?: boolean;
   /**
    * When true, other verbatim occurrences of the same value in the input are
    * masked too, and the output is verified not to contain the value.
@@ -20,6 +22,7 @@ export interface Candidate {
 
 export interface ExtractContext {
   entropy: boolean;
+  contextual: boolean;
 }
 
 export interface DetectionRule {

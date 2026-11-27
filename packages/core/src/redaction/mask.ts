@@ -25,6 +25,14 @@ export class Masker {
   }
 
   maskValue(value: string, candidate: Candidate): string {
+    const masked = this.rawMask(value, candidate);
+    // In a YAML plain scalar, `*` starts an alias and `[` a flow sequence:
+    // quote the mask so the document stays valid YAML.
+    if (candidate.yamlPlain && /^[*&!%@`|>?:,[\]{}#'"-]/.test(masked)) return `"${masked}"`;
+    return masked;
+  }
+
+  private rawMask(value: string, candidate: Candidate): string {
     if (this.options.strategy === "token") {
       const existing = this.tokens.get(value);
       if (existing !== undefined) return existing;
