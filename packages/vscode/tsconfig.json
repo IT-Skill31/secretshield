@@ -1,0 +1,14 @@
+{
+  "extends": "../../tsconfig.base.json",
+  "compilerOptions": {
+    "rootDir": "..",
+    "outDir": "out",
+    "module": "Preserve",
+    "moduleResolution": "Bundler",
+    "types": ["node", "vscode", "mocha"],
+    "paths": {
+      "@nodesolve/secret-shield": ["../core/src/index.ts"]
+    }
+  },
+  "include": ["src", "test"]
+}

@@ -4,6 +4,10 @@ coverage/
 *.tsbuildinfo
 *.vsix
 .vscode-test/
+dist-test/
+out/
+*.sarif
+sbom*.json
 
 # Never commit local secrets or environment files
 .env

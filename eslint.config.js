@@ -32,10 +32,22 @@ const restrictedPaths = NETWORK_MODULES.flatMap((name) => [
 ]);
 
 export default tseslint.config(
-  { ignores: ["**/dist/**", "**/node_modules/**", "**/coverage/**"] },
+  {
+    ignores: [
+      "**/dist/**",
+      "**/dist-test/**",
+      "**/out/**",
+      "**/node_modules/**",
+      "**/coverage/**",
+      "**/.vscode-test/**",
+    ],
+  },
   js.configs.recommended,
   ...tseslint.configs.recommended,
   {
+    languageOptions: {
+      parserOptions: { tsconfigRootDir: import.meta.dirname },
+    },
     rules: {
       "no-eval": "error",
       "no-implied-eval": "error",

@@ -1,0 +1,320 @@
+{
+  "name": "secretshield-vscode",
+  "displayName": "SecretShield",
+  "description": "%extension.description%",
+  "version": "0.1.0",
+  "publisher": "nodesolve",
+  "license": "Apache-2.0",
+  "private": true,
+  "engines": {
+    "vscode": "^1.101.0"
+  },
+  "categories": [
+    "Linters",
+    "Other"
+  ],
+  "keywords": [
+    "secrets",
+    "security",
+    "redaction",
+    "ai",
+    "llm",
+    "privacy",
+    "api key"
+  ],
+  "main": "./dist/extension.js",
+  "l10n": "./l10n",
+  "activationEvents": [
+    "onStartupFinished"
+  ],
+  "capabilities": {
+    "untrustedWorkspaces": {
+      "supported": "limited",
+      "description": "%capabilities.untrusted%",
+      "restrictedConfigurations": [
+        "secretShield.enabled",
+        "secretShield.customRules",
+        "secretShield.disabledRules",
+        "secretShield.useIgnoreFile",
+        "secretShield.minConfidence",
+        "secretShield.entropyDetection",
+        "secretShield.maskingStrategy"
+      ]
+    },
+    "virtualWorkspaces": {
+      "supported": "limited",
+      "description": "%capabilities.virtual%"
+    }
+  },
+  "contributes": {
+    "commands": [
+      {
+        "command": "secretShield.scanFile",
+        "title": "%command.scanFile%",
+        "category": "SecretShield"
+      },
+      {
+        "command": "secretShield.scanSelection",
+        "title": "%command.scanSelection%",
+        "category": "SecretShield"
+      },
+      {
+        "command": "secretShield.scanWorkspace",
+        "title": "%command.scanWorkspace%",
+        "category": "SecretShield"
+      },
+      {
+        "command": "secretShield.secureCopy",
+        "title": "%command.secureCopy%",
+        "category": "SecretShield"
+      },
+      {
+        "command": "secretShield.securePrompt",
+        "title": "%command.securePrompt%",
+        "category": "SecretShield"
+      },
+      {
+        "command": "secretShield.redactSelection",
+        "title": "%command.redactSelection%",
+        "category": "SecretShield"
+      },
+      {
+        "command": "secretShield.previewRedaction",
+        "title": "%command.previewRedaction%",
+        "category": "SecretShield"
+      },
+      {
+        "command": "secretShield.showReport",
+        "title": "%command.showReport%",
+        "category": "SecretShield"
+      },
+      {
+        "command": "secretShield.manageRules",
+        "title": "%command.manageRules%",
+        "category": "SecretShield"
+      },
+      {
+        "command": "secretShield.clearDiagnostics",
+        "title": "%command.clearDiagnostics%",
+        "category": "SecretShield"
+      }
+    ],
+    "menus": {
+      "editor/context": [
+        {
+          "command": "secretShield.secureCopy",
+          "group": "9_cutcopypaste@10"
+        },
+        {
+          "command": "secretShield.redactSelection",
+          "when": "editorHasSelection && !editorReadonly",
+          "group": "9_cutcopypaste@11"
+        }
+      ],
+      "commandPalette": [
+        {
+          "command": "secretShield.redactSelection",
+          "when": "editorHasSelection && !editorReadonly"
+        },
+        {
+          "command": "secretShield.scanWorkspace",
+          "when": "workspaceFolderCount > 0"
+        }
+      ]
+    },
+    "keybindings": [
+      {
+        "command": "secretShield.secureCopy",
+        "key": "ctrl+alt+shift+c",
+        "mac": "cmd+alt+shift+c",
+        "when": "editorTextFocus"
+      }
+    ],
+    "configuration": {
+      "title": "SecretShield",
+      "properties": {
+        "secretShield.enabled": {
+          "type": "boolean",
+          "default": true,
+          "description": "%config.enabled%"
+        },
+        "secretShield.scanOnSave": {
+          "type": "boolean",
+          "default": true,
+          "description": "%config.scanOnSave%"
+        },
+        "secretShield.scanOnOpen": {
+          "type": "boolean",
+          "default": false,
+          "description": "%config.scanOnOpen%"
+        },
+        "secretShield.maskingStrategy": {
+          "type": "string",
+          "enum": [
+            "partial",
+            "full",
+            "token"
+          ],
+          "enumDescriptions": [
+            "%config.masking.partial%",
+            "%config.masking.full%",
+            "%config.masking.token%"
+          ],
+          "default": "partial",
+          "description": "%config.maskingStrategy%"
+        },
+        "secretShield.entropyDetection": {
+          "type": "boolean",
+          "default": true,
+          "description": "%config.entropyDetection%"
+        },
+        "secretShield.minConfidence": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 100,
+          "default": 40,
+          "description": "%config.minConfidence%"
+        },
+        "secretShield.showPreview": {
+          "type": "boolean",
+          "default": true,
+          "description": "%config.showPreview%"
+        },
+        "secretShield.localOnly": {
+          "type": "boolean",
+          "default": true,
+          "enum": [
+            true
+          ],
+          "description": "%config.localOnly%"
+        },
+        "secretShield.useIgnoreFile": {
+          "type": "boolean",
+          "default": true,
+          "description": "%config.useIgnoreFile%"
+        },
+        "secretShield.maxFileSizeKB": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 51200,
+          "default": 2048,
+          "description": "%config.maxFileSizeKB%"
+        },
+        "secretShield.disabledRules": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "default": [],
+          "description": "%config.disabledRules%"
+        },
+        "secretShield.customRules": {
+          "type": "array",
+          "default": [],
+          "description": "%config.customRules%",
+          "items": {
+            "type": "object",
+            "required": [
+              "id",
+              "name",
+              "category",
+              "severity",
+              "pattern",
+              "confidence"
+            ],
+            "properties": {
+              "id": {
+                "type": "string",
+                "pattern": "^[a-z0-9][a-z0-9._-]{0,63}$"
+              },
+              "name": {
+                "type": "string",
+                "maxLength": 100
+              },
+              "description": {
+                "type": "string",
+                "maxLength": 500
+              },
+              "category": {
+                "type": "string",
+                "enum": [
+                  "api-key",
+                  "client-secret",
+                  "password",
+                  "jwt",
+                  "oauth-token",
+                  "private-key",
+                  "database-credential",
+                  "cloud-credential",
+                  "generic-secret",
+                  "custom"
+                ]
+              },
+              "severity": {
+                "type": "string",
+                "enum": [
+                  "low",
+                  "medium",
+                  "high",
+                  "critical"
+                ]
+              },
+              "pattern": {
+                "type": "string",
+                "maxLength": 1024
+              },
+              "flags": {
+                "type": "string",
+                "pattern": "^[ims]*$"
+              },
+              "confidence": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 100
+              },
+              "enabled": {
+                "type": "boolean"
+              },
+              "secretGroup": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 20
+              },
+              "maskPolicy": {
+                "type": "string",
+                "enum": [
+                  "full",
+                  "public-prefix",
+                  "placeholder"
+                ]
+              },
+              "placeholder": {
+                "type": "string"
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "scripts": {
+    "build": "node build.mjs",
+    "build:prod": "node build.mjs --production",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "test": "vitest run",
+    "test:integration": "node build.mjs --tests && node dist-test/runTest.js",
+    "package": "node build.mjs --production && vsce package --no-dependencies --out secretshield.vsix"
+  },
+  "devDependencies": {
+    "@nodesolve/secret-shield": "workspace:*",
+    "@types/mocha": "10.0.10",
+    "@types/node": "22.20.7",
+    "@types/vscode": "1.101.0",
+    "@vscode/test-electron": "3.1.0",
+    "@vscode/vsce": "4.1.1",
+    "esbuild": "0.28.2",
+    "mocha": "12.0.3",
+    "typescript": "6.0.3",
+    "vitest": "5.1.2"
+  }
+}
