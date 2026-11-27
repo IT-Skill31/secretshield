@@ -1,0 +1,15 @@
+{
+  "name": "secretshield-examples",
+  "private": true,
+  "type": "module",
+  "description": "Runnable examples for @nodesolve/secret-shield (build the packages first: pnpm run build).",
+  "scripts": {
+    "prompt": "node prompt.mjs",
+    "logging": "node logging.mjs",
+    "ci-scan": "node ci-scan.mjs",
+    "custom-rules": "node custom-rules.mjs"
+  },
+  "dependencies": {
+    "@nodesolve/secret-shield": "workspace:*"
+  }
+}

@@ -17,6 +17,7 @@ export const DEFAULT_IGNORE_PATTERNS: readonly string[] = [
   ".next/",
   ".turbo/",
   ".cache/",
+  ".vscode-test/",
   "*.min.js",
   "*.min.css",
   "*.map",

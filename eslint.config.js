@@ -40,6 +40,7 @@ export default tseslint.config(
       "**/node_modules/**",
       "**/coverage/**",
       "**/.vscode-test/**",
+      "docs/api/**",
     ],
   },
   js.configs.recommended,
@@ -52,6 +53,12 @@ export default tseslint.config(
       "no-eval": "error",
       "no-implied-eval": "error",
       "no-new-func": "error",
+    },
+  },
+  {
+    files: ["**/*.mjs"],
+    languageOptions: {
+      globals: { process: "readonly", console: "readonly", URL: "readonly" },
     },
   },
   {

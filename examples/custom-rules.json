@@ -1,0 +1,11 @@
+[
+  {
+    "id": "internal-client-secret",
+    "name": "Internal Client Secret",
+    "category": "client-secret",
+    "severity": "critical",
+    "pattern": "INTERNAL_[A-Z0-9]{20,}",
+    "confidence": 95,
+    "keywords": ["internal_"]
+  }
+]

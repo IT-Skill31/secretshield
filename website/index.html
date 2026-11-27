@@ -1,0 +1,162 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <!-- Static page: no scripts, no third-party resources. -->
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'none'; style-src 'unsafe-inline'; img-src 'self'; base-uri 'none'; form-action 'none'"
+    />
+    <meta name="referrer" content="no-referrer" />
+    <title>SecretShield</title>
+    <meta
+      name="description"
+      content="SecretShield detects and masks secrets locally before you share code or prompts with an AI assistant."
+    />
+    <style>
+      :root {
+        --bg: #f7f8fa;
+        --fg: #14213d;
+        --muted: #4a5568;
+        --accent: #1d6f5f;
+        --card: #ffffff;
+        --border: #dde2e8;
+        --code: #eef2f5;
+      }
+      @media (prefers-color-scheme: dark) {
+        :root {
+          --bg: #0f141b;
+          --fg: #e6ebf1;
+          --muted: #a3b1c2;
+          --accent: #5cc8b0;
+          --card: #161d26;
+          --border: #263140;
+          --code: #1c2631;
+        }
+      }
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        background: var(--bg);
+        color: var(--fg);
+        font:
+          16px/1.6 system-ui,
+          -apple-system,
+          "Segoe UI",
+          sans-serif;
+      }
+      main {
+        max-width: 960px;
+        margin: 0 auto;
+        padding: 48px 16px 64px;
+      }
+      h1 {
+        font-size: clamp(2rem, 5vw, 3rem);
+        margin: 0 0 8px;
+      }
+      .tagline {
+        color: var(--muted);
+        font-size: 1.2rem;
+        margin: 0 0 32px;
+      }
+      pre,
+      code {
+        font-family: ui-monospace, "Cascadia Code", Menlo, monospace;
+        background: var(--code);
+        border-radius: 6px;
+      }
+      pre {
+        padding: 16px;
+        overflow-x: auto;
+      }
+      code {
+        padding: 1px 4px;
+      }
+      pre code {
+        padding: 0;
+      }
+      .grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+        gap: 16px;
+        margin: 32px 0;
+      }
+      .card {
+        background: var(--card);
+        border: 1px solid var(--border);
+        border-radius: 10px;
+        padding: 20px;
+      }
+      .card h2 {
+        font-size: 1.05rem;
+        margin: 0 0 8px;
+        color: var(--accent);
+      }
+      .note {
+        color: var(--muted);
+        font-size: 0.95rem;
+        border-left: 3px solid var(--accent);
+        padding-left: 12px;
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <h1>SecretShield</h1>
+      <p class="tagline">The Security Layer Between Developers and AI.</p>
+
+      <p>
+        SecretShield detects and masks API keys, tokens, passwords, private keys and database
+        credentials <strong>on your machine</strong>, before you paste code or prompts into an AI
+        assistant.
+      </p>
+
+      <pre><code>const API_KEY = "sk_live_…";        →  const API_KEY = "sk_live_********";
+const password = "…";               →  const password = "********";
+postgres://admin:…@db/app           →  postgres://********:********@db/app</code></pre>
+
+      <div class="grid">
+        <section class="card">
+          <h2>Secure Copy for VS Code</h2>
+          <p>
+            Select code, run <em>SecretShield: Secure Copy</em>, review the redacted preview, paste.
+            Only masked text reaches the clipboard.
+          </p>
+        </section>
+        <section class="card">
+          <h2>Understands your code</h2>
+          <p>
+            Known token formats, the TypeScript Compiler API, JSON and YAML parsers, entropy and
+            context scoring — not just a search for “password”.
+          </p>
+        </section>
+        <section class="card">
+          <h2>Local and LLM-independent</h2>
+          <p>
+            No network requests, no telemetry, no dependency on any AI provider. Works with every
+            assistant.
+          </p>
+        </section>
+        <section class="card">
+          <h2>Built to not leak</h2>
+          <p>
+            Results never contain original values, masks never reveal lengths, and redaction fails
+            closed when it cannot be verified.
+          </p>
+        </section>
+      </div>
+
+      <h2>Get started</h2>
+      <pre><code>npm install @nodesolve/secret-shield
+npx @nodesolve/secret-shield-cli scan .</code></pre>
+
+      <p class="note">
+        SecretShield reduces the risk of accidental disclosure but cannot guarantee that every
+        secret is detected. If a secret was already shared, rotate it.
+      </p>
+    </main>
+  </body>
+</html>

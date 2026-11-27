@@ -1,0 +1,92 @@
+name: Release
+
+# Publishes the npm packages (with provenance) and the VS Code extension when a
+# version tag is pushed. The "release" environment must be configured in the
+# repository settings with required reviewers: nothing is published without a
+# manual approval (OWASP A08).
+on:
+  push:
+    tags: ["v*.*.*"]
+
+permissions:
+  contents: read
+
+jobs:
+  release:
+    name: Build, verify and publish
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    environment: release
+    permissions:
+      contents: write # create the GitHub release
+      id-token: write # npm trusted publishing (OIDC) and provenance attestations
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: 22
+          cache: pnpm
+          registry-url: https://registry.npmjs.org
+
+      - name: Install dependencies (lockfile must match)
+        run: pnpm install --frozen-lockfile
+
+      - name: Verify the tag matches the package versions
+        run: |
+          TAG="${GITHUB_REF_NAME#v}"
+          for pkg in packages/core packages/cli packages/vscode; do
+            VERSION=$(node -p "require('./$pkg/package.json').version")
+            if [ "$VERSION" != "$TAG" ]; then
+              echo "::error::$pkg is $VERSION but the tag is $TAG"
+              exit 1
+            fi
+          done
+
+      - name: Full verification
+        run: pnpm run ci
+
+      - name: Self-scan
+        run: node packages/cli/dist/bin.js scan . --fail-on low
+
+      - name: Generate SBOM (CycloneDX)
+        uses: anchore/sbom-action@dfcb83b97731532d72be422cbc51ee64adb6fd56 # v0.24.4
+        with:
+          path: .
+          format: cyclonedx-json
+          output-file: sbom.cdx.json
+          upload-artifact: false
+
+      - name: Pack npm packages (workspace:* is replaced by real versions)
+        run: |
+          mkdir -p artifacts
+          pnpm --filter @nodesolve/secret-shield pack --pack-destination artifacts
+          pnpm --filter @nodesolve/secret-shield-cli pack --pack-destination artifacts
+
+      - name: Publish to npm with provenance (trusted publishing, no long-lived token)
+        run: |
+          npm install -g npm@11.21.3
+          for tarball in artifacts/nodesolve-secret-shield-[0-9]*.tgz artifacts/nodesolve-secret-shield-cli-*.tgz; do
+            npm publish "$tarball" --provenance --access public
+          done
+
+      - name: Package and publish the VS Code extension
+        env:
+          VSCE_PAT: ${{ secrets.VSCE_PAT }}
+        run: |
+          cd packages/vscode
+          node build.mjs --production
+          pnpm exec vsce package --no-dependencies --out ../../artifacts/secretshield-${GITHUB_REF_NAME}.vsix
+          pnpm exec vsce publish --no-dependencies --packagePath ../../artifacts/secretshield-${GITHUB_REF_NAME}.vsix
+
+      - name: Create GitHub release with checksums and SBOM
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          cp sbom.cdx.json artifacts/
+          (cd artifacts && sha256sum * > SHA256SUMS.txt)
+          gh release create "$GITHUB_REF_NAME" artifacts/* --title "$GITHUB_REF_NAME" --generate-notes --verify-tag

@@ -158,7 +158,7 @@ const PLACEHOLDER_PATTERNS: readonly RegExp[] = [
   /^<[^>]*>$/, // <your-key>
   /^%[A-Za-z_]+%$/, // %VAR%
   /^\$[A-Z_][A-Z0-9_]*$/, // $ENV_VAR
-  /^([x*.\-_#])\1*$/i, // xxxx, ****, ....
+  /^([x*.\-_#…])\1*$/i, // xxxx, ****, ...., …
   /^(?:changeme|change_me|password|secret|token|example|sample|dummy|test|null|none|nil|undefined|true|false|todo|redacted|hidden|empty|default)$/i,
   // Type names used as placeholders in schemas and docs (OpenAPI, TypeScript, JSON Schema)
   /^(?:string|number|integer|int|boolean|bool|object|array|any|unknown|str|uuid|date|datetime)$/i,

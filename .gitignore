@@ -5,6 +5,7 @@ coverage/
 *.vsix
 .vscode-test/
 dist-test/
+docs/api/
 out/
 *.sarif
 sbom*.json

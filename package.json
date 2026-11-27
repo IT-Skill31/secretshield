@@ -15,6 +15,8 @@
     "lint": "eslint .",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
+    "docs": "typedoc",
+    "scan:self": "node packages/cli/dist/bin.js scan . --fail-on low",
     "ci": "pnpm run format:check && pnpm run lint && pnpm run typecheck && pnpm run test && pnpm run build"
   },
   "devDependencies": {
@@ -22,6 +24,7 @@
     "@types/node": "22.20.7",
     "eslint": "10.15.0",
     "prettier": "3.10.1",
+    "typedoc": "0.28.20",
     "typescript": "6.0.3",
     "typescript-eslint": "8.74.0"
   }
