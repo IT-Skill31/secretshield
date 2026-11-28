@@ -32,13 +32,13 @@ importers:
 
   examples:
     dependencies:
-      '@nodesolve/secret-shield':
+      '@appystore/secret-shield':
         specifier: workspace:*
         version: link:../packages/core
 
   packages/cli:
     dependencies:
-      '@nodesolve/secret-shield':
+      '@appystore/secret-shield':
         specifier: workspace:*
         version: link:../core
     devDependencies:
@@ -85,7 +85,7 @@ importers:
 
   packages/vscode:
     devDependencies:
-      '@nodesolve/secret-shield':
+      '@appystore/secret-shield':
         specifier: workspace:*
         version: link:../core
       '@types/mocha':

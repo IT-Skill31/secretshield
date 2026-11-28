@@ -188,7 +188,7 @@ export function buildCorpus(seed = 20261127): CorpusCase[] {
     { text: 'const component = "UserProfileSettingsPanelV2";', file: "a.ts" },
     { text: 'const route = "/api/v1/users/password/reset";', file: "routes.ts" },
     { text: 'const passwordResetUrl = "https://example.com/reset";', file: "a.ts" },
-    { text: 'const pkg = "@nodesolve/secret-shield";', file: "a.ts" },
+    { text: 'const pkg = "@appystore/secret-shield";', file: "a.ts" },
     { text: 'const color = "#ff00aa"; const font = "Inter, sans-serif";', file: "theme.ts" },
     { text: 'const i18nKey = "settings.security.password.title";', file: "i18n.ts" },
     { text: 'version: "2.1.0"\nimage: nginx:1.27-alpine\n', file: "deploy.yaml" },

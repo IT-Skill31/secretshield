@@ -13,7 +13,7 @@ import {
   type ReportFormat,
   type SecretShieldOptions,
   type Severity,
-} from "@nodesolve/secret-shield";
+} from "@appystore/secret-shield";
 
 export interface CliIO {
   stdout: (text: string) => void;

@@ -1,8 +1,17 @@
 {
-  "name": "@nodesolve/secret-shield",
+  "name": "@appystore/secret-shield",
   "version": "0.1.0",
   "description": "Detect and redact secrets locally before sharing code or prompts with an LLM.",
   "license": "Apache-2.0",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/IT-Skill31/secretshield.git",
+    "directory": "packages/core"
+  },
+  "homepage": "https://github.com/IT-Skill31/secretshield#readme",
+  "bugs": {
+    "url": "https://github.com/IT-Skill31/secretshield/issues"
+  },
   "type": "module",
   "keywords": [
     "secrets",

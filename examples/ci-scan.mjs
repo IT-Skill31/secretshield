@@ -1,7 +1,7 @@
 // Scan a directory and write a SARIF report (e.g. for GitHub code scanning).
 // Usage: node ci-scan.mjs [directory]
 import { writeFile } from "node:fs/promises";
-import { SecretShield } from "@nodesolve/secret-shield";
+import { SecretShield } from "@appystore/secret-shield";
 
 const root = process.argv[2] ?? ".";
 const shield = new SecretShield();

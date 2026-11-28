@@ -4,7 +4,7 @@ All notable changes are documented here. The project follows [Semantic Versionin
 
 ## 0.1.0 — Unreleased
 
-### Core (`@nodesolve/secret-shield`)
+### Core (`@appystore/secret-shield`)
 
 - Detection layers: known token formats, contextual name/value analysis, AST analysis for
   JavaScript/TypeScript (TypeScript Compiler API), JSON (jsonc-parser) and YAML, Shannon entropy,
@@ -17,7 +17,7 @@ All notable changes are documented here. The project follows [Semantic Versionin
   (JSON, Markdown, SARIF) and `validate`.
 - Custom rules compiled with RE2 (linear time).
 
-### CLI (`@nodesolve/secret-shield-cli`)
+### CLI (`@appystore/secret-shield-cli`)
 
 - `secretshield scan`, `redact` and `rules` commands; SARIF output for code scanning.
 

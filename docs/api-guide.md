@@ -4,7 +4,7 @@ All methods run locally. Results never contain original secret values. Every err
 `SecretShieldError` with a stable `code` and a generic message.
 
 ```ts
-import { SecretShield, SecretShieldError } from "@nodesolve/secret-shield";
+import { SecretShield, SecretShieldError } from "@appystore/secret-shield";
 const shield = new SecretShield(/* options, see configuration.md */);
 ```
 
