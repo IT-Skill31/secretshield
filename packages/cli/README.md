@@ -1,13 +1,13 @@
-# @nodesolve/secret-shield-cli
+# @appystore/secret-shield-cli
 
-Command-line scanner for [SecretShield](https://www.npmjs.com/package/@nodesolve/secret-shield):
+Command-line scanner for [SecretShield](https://www.npmjs.com/package/@appystore/secret-shield):
 detect and redact secrets **locally** before sharing code with an LLM or committing it.
 
 ```sh
-npx @nodesolve/secret-shield-cli scan .                      # human-readable output
-npx @nodesolve/secret-shield-cli scan . --format sarif -o secretshield.sarif
-npx @nodesolve/secret-shield-cli redact src/config.ts        # print a redacted copy
-pbpaste | npx @nodesolve/secret-shield-cli redact -          # redact a prompt from stdin
+npx @appystore/secret-shield-cli scan .                      # human-readable output
+npx @appystore/secret-shield-cli scan . --format sarif -o secretshield.sarif
+npx @appystore/secret-shield-cli redact src/config.ts        # print a redacted copy
+pbpaste | npx @appystore/secret-shield-cli redact -          # redact a prompt from stdin
 ```
 
 | Exit code | Meaning                                              |

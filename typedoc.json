@@ -3,7 +3,7 @@
   "entryPoints": ["packages/core/src/index.ts"],
   "tsconfig": "packages/core/tsconfig.json",
   "out": "docs/api",
-  "name": "@nodesolve/secret-shield",
+  "name": "@appystore/secret-shield",
   "readme": "packages/core/README.md",
   "excludePrivate": true,
   "excludeInternal": true,

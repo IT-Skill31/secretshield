@@ -1,5 +1,5 @@
 // Redact a prompt before it leaves the machine.
-import { SecretShield } from "@nodesolve/secret-shield";
+import { SecretShield } from "@appystore/secret-shield";
 
 // Fake credentials, assembled at runtime so this file never contains a real-looking secret.
 const fakeStripeKey = ["sk", "live", "EXAMPLE0000000000000000000"].join("_");

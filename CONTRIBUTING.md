@@ -30,7 +30,7 @@ pnpm run docs                                 # API reference (TypeDoc) in docs/
 
 1. Add the rule to `packages/core/src/rules/builtin.ts` (or a public prefix to `prefixes.ts`).
 2. Add positive and negative cases to `packages/core/test/corpus/corpus.ts`.
-3. Run `pnpm --filter @nodesolve/secret-shield exec vitest run test/quality.test.ts --silent=false`
+3. Run `pnpm --filter @appystore/secret-shield exec vitest run test/quality.test.ts --silent=false`
    and check that precision and recall stay above target for every category.
 
 ## Reporting vulnerabilities

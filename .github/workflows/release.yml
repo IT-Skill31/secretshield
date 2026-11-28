@@ -64,8 +64,9 @@ jobs:
       - name: Pack npm packages (workspace:* is replaced by real versions)
         run: |
           mkdir -p artifacts
-          pnpm --filter @nodesolve/secret-shield pack --pack-destination artifacts
-          pnpm --filter @nodesolve/secret-shield-cli pack --pack-destination artifacts
+          # "pnpm --filter … pack" is rejected by pnpm 9 (pack is not recursive).
+          pnpm -C packages/core pack --pack-destination "$PWD/artifacts"
+          pnpm -C packages/cli pack --pack-destination "$PWD/artifacts"
 
       - name: Publish to npm with provenance (trusted publishing, no long-lived token)
         env:
@@ -77,7 +78,7 @@ jobs:
           NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
         run: |
           npm install -g npm@11.21.3
-          for tarball in artifacts/nodesolve-secret-shield-[0-9]*.tgz artifacts/nodesolve-secret-shield-cli-*.tgz; do
+          for tarball in artifacts/appystore-secret-shield-[0-9]*.tgz artifacts/appystore-secret-shield-cli-*.tgz; do
             npm publish "$tarball" --provenance --access public
           done
 

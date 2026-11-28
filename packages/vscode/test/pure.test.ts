@@ -1,4 +1,4 @@
-import { SecretShield, type CustomRuleDefinition } from "@nodesolve/secret-shield";
+import { SecretShield, type CustomRuleDefinition } from "@appystore/secret-shield";
 import { describe, expect, it } from "vitest";
 import {
   createOffsetMapper,

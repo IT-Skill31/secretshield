@@ -13,7 +13,7 @@ import {
   type SecretCategory,
   type SecretFinding,
   type Severity,
-} from "@nodesolve/secret-shield";
+} from "@appystore/secret-shield";
 import * as vscode from "vscode";
 import {
   createOffsetMapper,

@@ -1,4 +1,4 @@
-# @nodesolve/secret-shield
+# @appystore/secret-shield
 
 Detect and redact secrets **locally** before sharing code, files or prompts with an LLM.
 
@@ -8,7 +8,7 @@ Detect and redact secrets **locally** before sharing code, files or prompts with
 - Fails closed: if redaction cannot be verified, an error is thrown and no text is returned.
 
 ```ts
-import { SecretShield } from "@nodesolve/secret-shield";
+import { SecretShield } from "@appystore/secret-shield";
 
 const shield = new SecretShield({
   masking: { strategy: "partial" }, // "partial" | "full" | "token"
