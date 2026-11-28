@@ -9,9 +9,9 @@ updates:
       # Must equal the minimum VS Code version in packages/vscode engines.vscode;
       # bump both together by hand (vsce rejects a newer @types/vscode).
       - dependency-name: "@types/vscode"
-      # Types must describe the minimum supported Node.js (engines.node >=22).
+      # Types must describe the minimum supported Node.js (engines.node >=22.12.0).
       - dependency-name: "@types/node"
-        update-types: ["version-update:semver-major"]
+        update-types: ["version-update:semver-major", "version-update:semver-minor"]
       # typescript-eslint supports TypeScript <6.1 only.
       - dependency-name: "typescript"
         update-types: ["version-update:semver-major", "version-update:semver-minor"]
