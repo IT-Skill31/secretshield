@@ -68,6 +68,13 @@ jobs:
           pnpm --filter @nodesolve/secret-shield-cli pack --pack-destination artifacts
 
       - name: Publish to npm with provenance (trusted publishing, no long-lived token)
+        env:
+          # Bootstrap only: npm requires a package to exist before a trusted
+          # publisher can be attached to it. For the very first release, set a
+          # short-lived granular token as the NPM_TOKEN environment secret, then
+          # configure trusted publishing on npmjs.com and delete the secret.
+          # When the secret is absent, npm authenticates through OIDC.
+          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
         run: |
           npm install -g npm@11.21.3
           for tarball in artifacts/nodesolve-secret-shield-[0-9]*.tgz artifacts/nodesolve-secret-shield-cli-*.tgz; do
