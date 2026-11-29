@@ -57,6 +57,34 @@ describe("scanFile / redactFile", () => {
       reason: "unreadable",
     });
   });
+
+  it("reports a directory passed as a file as not-a-file", async () => {
+    await mkdir(path.join(root, "folder"));
+    expect(await shield.scanFile(path.join(root, "folder"))).toMatchObject({
+      status: "not-scanned",
+      reason: "not-a-file",
+    });
+  });
+
+  it("never reads through a file symlink", async () => {
+    const outside = await mkdtemp(path.join(tmpdir(), "secretshield-outside-"));
+    try {
+      const target = path.join(outside, "secret.txt");
+      await writeFile(target, `token ${fake.githubPat()}`);
+      try {
+        await symlink(target, path.join(root, "link.txt"), "file");
+      } catch {
+        return; // file symlinks need extra privileges on some Windows machines
+      }
+      expect(await shield.scanFile(path.join(root, "link.txt"))).toMatchObject({
+        status: "not-scanned",
+        reason: "symlink",
+        findings: [],
+      });
+    } finally {
+      await rm(outside, { recursive: true, force: true });
+    }
+  });
 });
 
 describe("scanDirectory", () => {

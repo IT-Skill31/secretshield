@@ -1,3 +1,4 @@
+import { constants as fsConstants } from "node:fs";
 import { lstat, open, opendir, realpath } from "node:fs/promises";
 import path from "node:path";
 import { SecretShieldError } from "../errors.js";
@@ -63,37 +64,50 @@ const BINARY_EXTENSIONS = new Set([
 export type ReadOutcome = { ok: true; text: string } | { ok: false; reason: NotScannedReason };
 
 /**
- * Reads a text file defensively: symlinks are not followed, size is checked
- * on the open handle (no TOCTOU between stat and read), binaries are skipped.
+ * O_NOFOLLOW makes open() fail on a symlink and O_NONBLOCK keeps open() from
+ * hanging on a FIFO (POSIX). Neither exists on Windows, where the identity
+ * check in readTextFile() covers symlinks and FIFOs are not on the filesystem.
+ */
+const OPEN_FLAGS =
+  fsConstants.O_RDONLY | (fsConstants.O_NOFOLLOW ?? 0) | (fsConstants.O_NONBLOCK ?? 0);
+
+/**
+ * Reads a text file defensively, without a check-then-use race (TOCTOU):
+ * the file is opened first, then every check runs on what was actually
+ * opened. Symlinks are never followed, size is checked on the open handle,
+ * binaries are skipped.
  */
 export async function readTextFile(filePath: string, maxFileSize: number): Promise<ReadOutcome> {
   const extension = path.extname(filePath).slice(1).toLowerCase();
   if (BINARY_EXTENSIONS.has(extension)) return { ok: false, reason: "binary" };
 
-  let linkStats;
-  try {
-    linkStats = await lstat(filePath);
-  } catch {
-    return { ok: false, reason: "unreadable" };
-  }
-  if (linkStats.isSymbolicLink()) return { ok: false, reason: "symlink" };
-  if (!linkStats.isFile()) return { ok: false, reason: "not-a-file" };
-  if (linkStats.size > maxFileSize) return { ok: false, reason: "too-large" };
-
   let handle;
   try {
-    handle = await open(filePath, "r");
-  } catch {
+    handle = await open(filePath, OPEN_FLAGS);
+  } catch (error) {
+    // ELOOP: the path is a symlink and O_NOFOLLOW refused to follow it.
+    const code = (error as NodeJS.ErrnoException | undefined)?.code;
+    if (code === "ELOOP") return { ok: false, reason: "symlink" };
+    if (code === "EISDIR") return { ok: false, reason: "not-a-file" };
     return { ok: false, reason: "unreadable" };
   }
   try {
-    const stats = await handle.stat();
-    if (!stats.isFile()) return { ok: false, reason: "not-a-file" };
-    if (stats.size > maxFileSize) return { ok: false, reason: "too-large" };
-    const buffer = Buffer.alloc(stats.size);
+    const opened = await handle.stat({ bigint: true });
+    // The path must not be a symlink and must still name the very file we
+    // opened (covers Windows, where O_NOFOLLOW does not exist, and a path
+    // swapped after open()).
+    const linkStats = await lstat(filePath, { bigint: true });
+    if (linkStats.isSymbolicLink()) return { ok: false, reason: "symlink" };
+    if (linkStats.ino !== opened.ino || linkStats.dev !== opened.dev) {
+      return { ok: false, reason: "unreadable" };
+    }
+    if (!opened.isFile()) return { ok: false, reason: "not-a-file" };
+    if (opened.size > BigInt(maxFileSize)) return { ok: false, reason: "too-large" };
+    const size = Number(opened.size);
+    const buffer = Buffer.alloc(size);
     let read = 0;
-    while (read < stats.size) {
-      const { bytesRead } = await handle.read(buffer, read, stats.size - read, read);
+    while (read < size) {
+      const { bytesRead } = await handle.read(buffer, read, size - read, read);
       if (bytesRead === 0) break;
       read += bytesRead;
     }

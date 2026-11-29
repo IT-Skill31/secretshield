@@ -1,4 +1,4 @@
-import { lstat, readFile, realpath, writeFile } from "node:fs/promises";
+import { lstat, open, realpath, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { parseArgs } from "node:util";
 import {
@@ -105,14 +105,19 @@ async function loadRules(file: string | undefined, cwd: string): Promise<CustomR
   if (file === undefined) return [];
   const absolute = path.resolve(cwd, file);
   let raw: string;
+  let handle;
   try {
-    const stats = await lstat(absolute);
+    // Checks run on the opened handle, never on the path: no check-then-use race.
+    handle = await open(absolute, "r");
+    const stats = await handle.stat();
     if (!stats.isFile() || stats.size > MAX_RULES_FILE_SIZE)
       fail("The rules file must be a regular file under 1 MiB.");
-    raw = await readFile(absolute, "utf8");
+    raw = await handle.readFile({ encoding: "utf8" });
   } catch (error) {
     if (error instanceof UsageError) throw error;
     fail("The rules file could not be read.");
+  } finally {
+    await handle?.close().catch(() => undefined);
   }
   let parsed: unknown;
   try {
