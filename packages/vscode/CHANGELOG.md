@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.1.4 — 2026-11-29
 
 - Added an extension icon and a dark Marketplace banner.
 
