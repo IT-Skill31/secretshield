@@ -68,21 +68,27 @@ jobs:
           pnpm -C packages/core pack --pack-destination "$PWD/artifacts"
           pnpm -C packages/cli pack --pack-destination "$PWD/artifacts"
 
-      - name: Publish to npm with provenance (trusted publishing, no long-lived token)
+      # Staged publishing: CI uploads the exact tarballs it built and tested; they
+      # stay private until a maintainer approves them on npmjs.com with 2FA. No
+      # token in CI can make a version public on its own.
+      - name: Stage npm packages with provenance (approve on npmjs.com with 2FA)
         env:
-          # Bootstrap only: npm requires a package to exist before a trusted
-          # publisher can be attached to it. For the very first release, set a
-          # short-lived granular token as the NPM_TOKEN environment secret, then
-          # configure trusted publishing on npmjs.com and delete the secret.
-          # When the secret is absent, npm authenticates through OIDC.
+          # Until a trusted publisher (OIDC) is configured on both packages, a
+          # granular token WITHOUT 2FA bypass is used to stage. Once trusted
+          # publishing works, delete the NPM_TOKEN secret: npm then uses OIDC.
           NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
         run: |
           npm install -g npm@11.21.3
           # The "./" prefix is required: npm reads "artifacts/x.tgz" as a GitHub
           # "owner/repo" shorthand and tries a git clone instead of the file.
           for tarball in ./artifacts/appystore-secret-shield-[0-9]*.tgz ./artifacts/appystore-secret-shield-cli-*.tgz; do
-            npm publish "$tarball" --provenance --access public
+            npm stage publish "$tarball" --provenance --access public
           done
+          {
+            echo "### npm: approval required"
+            echo "Both packages are staged, not public. Approve them on npmjs.com"
+            echo "(package page, **Staged Packages** tab) with 2FA."
+          } >> "$GITHUB_STEP_SUMMARY"
 
       # Marketplace trusted publishing (OIDC): the publisher's policy trusts this
       # repository, workflow and environment, so no Personal Access Token is stored.
