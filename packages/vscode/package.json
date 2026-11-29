@@ -1,8 +1,8 @@
 {
   "name": "secretshield-vscode",
-  "displayName": "SecretShield",
+  "displayName": "SecretShield - Redact Secrets for AI",
   "description": "%extension.description%",
-  "version": "0.1.2",
+  "version": "0.1.3",
   "publisher": "StackAPI",
   "license": "Apache-2.0",
   "repository": {
