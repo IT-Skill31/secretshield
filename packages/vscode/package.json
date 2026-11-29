@@ -2,7 +2,7 @@
   "name": "secretshield-vscode",
   "displayName": "SecretShield",
   "description": "%extension.description%",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "publisher": "StackAPI",
   "license": "Apache-2.0",
   "repository": {
