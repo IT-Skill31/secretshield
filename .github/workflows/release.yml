@@ -82,14 +82,14 @@ jobs:
             npm publish "$tarball" --provenance --access public
           done
 
-      - name: Package and publish the VS Code extension
-        env:
-          VSCE_PAT: ${{ secrets.VSCE_PAT }}
+      # Marketplace trusted publishing (OIDC): the publisher's policy trusts this
+      # repository, workflow and environment, so no Personal Access Token is stored.
+      - name: Package and publish the VS Code extension (trusted publishing)
         run: |
           cd packages/vscode
           node build.mjs --production
           pnpm exec vsce package --no-dependencies --out ../../artifacts/secretshield-${GITHUB_REF_NAME}.vsix
-          pnpm exec vsce publish --no-dependencies --packagePath ../../artifacts/secretshield-${GITHUB_REF_NAME}.vsix
+          pnpm exec vsce publish --oidc --no-dependencies --packagePath ../../artifacts/secretshield-${GITHUB_REF_NAME}.vsix
 
       - name: Create GitHub release with checksums and SBOM
         env:
