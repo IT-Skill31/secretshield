@@ -18,7 +18,8 @@
     "docs": "typedoc",
     "scan:self": "node packages/cli/dist/bin.js scan . --fail-on low",
     "ci": "pnpm run format:check && pnpm run lint && pnpm run typecheck && pnpm run test && pnpm run build",
-    "release:check": "node scripts/release-preflight.mjs"
+    "release:check": "node scripts/release-preflight.mjs",
+    "release": "node scripts/release-tag.mjs"
   },
   "devDependencies": {
     "@eslint/js": "10.0.1",

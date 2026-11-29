@@ -2,6 +2,15 @@
 
 All notable changes are documented here. The project follows [Semantic Versioning](https://semver.org/).
 
+## 0.1.5 — 2026-11-29
+
+- VS Code extension: new icon and dark Marketplace banner.
+- Docs: install instructions and links for npm and the Marketplace.
+- Release: `pnpm run release vX.Y.Z` creates the tag only from an up-to-date, clean main and
+  after the preflight passes. npm packages are staged through trusted publishing (OIDC).
+- 0.1.4 was tagged on a commit without the version bump; the preflight stopped it and nothing
+  was published.
+
 ## 0.1.3 — 2026-11-29
 
 - First published release. 0.1.0 to 0.1.2 were tagged but never fully published.
