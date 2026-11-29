@@ -10,7 +10,7 @@ import {
   SecretShield,
   type DirectoryScanOptions,
   type SecretShieldOptions,
-} from "@nodesolve/secret-shield";
+} from "@appystore/secret-shield";
 
 interface WorkerInput {
   root: string;

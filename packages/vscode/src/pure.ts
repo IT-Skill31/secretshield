@@ -11,7 +11,7 @@ import type {
   MaskingStrategy,
   SecretFinding,
   SecretShieldOptions,
-} from "@nodesolve/secret-shield";
+} from "@appystore/secret-shield";
 
 const LANGUAGE_BY_ID: Record<string, Language> = {
   javascript: "javascript",

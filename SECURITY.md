@@ -11,7 +11,7 @@ Report vulnerabilities privately through
 [GitHub Security Advisories](../../security/advisories/new) ("Report a vulnerability").
 Please include:
 
-- affected package and version (`@nodesolve/secret-shield`, VS Code extension, CLI);
+- affected package and version (`@appystore/secret-shield`, VS Code extension, CLI);
 - a minimal reproduction using **fake** credentials only;
 - the impact you observed (e.g. original value present in output, ReDoS, crash).
 

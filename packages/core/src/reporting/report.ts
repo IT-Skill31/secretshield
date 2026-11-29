@@ -206,7 +206,7 @@ function toSarif(report: JsonReport): string {
           driver: {
             name: "SecretShield",
             version: report.tool.version,
-            informationUri: "https://www.npmjs.com/package/@nodesolve/secret-shield",
+            informationUri: "https://www.npmjs.com/package/@appystore/secret-shield",
             rules: ruleIds.map((id) => ({
               id,
               name: id,

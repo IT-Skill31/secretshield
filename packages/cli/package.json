@@ -1,8 +1,17 @@
 {
-  "name": "@nodesolve/secret-shield-cli",
+  "name": "@appystore/secret-shield-cli",
   "version": "0.1.0",
   "description": "Command-line scanner for SecretShield: detect and redact secrets locally before sharing code with an LLM.",
   "license": "Apache-2.0",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/IT-Skill31/secretshield.git",
+    "directory": "packages/cli"
+  },
+  "homepage": "https://github.com/IT-Skill31/secretshield#readme",
+  "bugs": {
+    "url": "https://github.com/IT-Skill31/secretshield/issues"
+  },
   "type": "module",
   "keywords": [
     "secrets",
@@ -39,7 +48,7 @@
     "test": "vitest run"
   },
   "dependencies": {
-    "@nodesolve/secret-shield": "workspace:*"
+    "@appystore/secret-shield": "workspace:*"
   },
   "devDependencies": {
     "@types/node": "22.20.7",

@@ -3,11 +3,11 @@
 ## Library
 
 ```sh
-npm install @nodesolve/secret-shield
+npm install @appystore/secret-shield
 ```
 
 ```ts
-import { SecretShield } from "@nodesolve/secret-shield";
+import { SecretShield } from "@appystore/secret-shield";
 
 const shield = new SecretShield();
 const { text, summary } = shield.redactPrompt(userPrompt);
@@ -19,8 +19,8 @@ Works with ESM (`import`) and CommonJS (`require`). Requires Node.js 22.12 or la
 ## CLI
 
 ```sh
-npx @nodesolve/secret-shield-cli scan .
-npx @nodesolve/secret-shield-cli redact src/config.ts > config.redacted.ts
+npx @appystore/secret-shield-cli scan .
+npx @appystore/secret-shield-cli redact src/config.ts > config.redacted.ts
 ```
 
 Use `--format sarif --output secretshield.sarif` to upload results to GitHub code scanning, and

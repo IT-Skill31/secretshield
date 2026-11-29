@@ -11,14 +11,14 @@ credentials — in code, files and prompts **locally, before** you share them wi
 
 | Package                                        | Description                                                                 |
 | ---------------------------------------------- | --------------------------------------------------------------------------- |
-| [`@nodesolve/secret-shield`](packages/core)    | Core engine: detection, redaction, reports (TypeScript, offline)            |
-| [`@nodesolve/secret-shield-cli`](packages/cli) | `secretshield` command: scan, redact, SARIF reports for CI                  |
+| [`@appystore/secret-shield`](packages/core)    | Core engine: detection, redaction, reports (TypeScript, offline)            |
+| [`@appystore/secret-shield-cli`](packages/cli) | `secretshield` command: scan, redact, SARIF reports for CI                  |
 | [`secretshield-vscode`](packages/vscode)       | VS Code extension: Secure Copy, Secure Prompt, diagnostics, workspace scans |
 
 ## Quick example
 
 ```ts
-import { SecretShield } from "@nodesolve/secret-shield";
+import { SecretShield } from "@appystore/secret-shield";
 
 const shield = new SecretShield();
 const result = shield.redactPrompt(`
@@ -31,7 +31,7 @@ console.log(result.summary); // { total: 1, critical: 0, high: 1, medium: 0, low
 ```
 
 ```sh
-npx @nodesolve/secret-shield-cli scan . --format sarif --output secretshield.sarif
+npx @appystore/secret-shield-cli scan . --format sarif --output secretshield.sarif
 ```
 
 ## Design principles

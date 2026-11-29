@@ -1,6 +1,6 @@
 // Register, test, disable and remove a custom rule (spec §6.4).
 import { readFile } from "node:fs/promises";
-import { SecretShield } from "@nodesolve/secret-shield";
+import { SecretShield } from "@appystore/secret-shield";
 
 const shield = new SecretShield();
 const rules = JSON.parse(await readFile(new URL("./custom-rules.json", import.meta.url), "utf8"));

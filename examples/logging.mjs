@@ -1,5 +1,5 @@
 // Sanitise objects before logging them or attaching them to an error report.
-import { SecretShield } from "@nodesolve/secret-shield";
+import { SecretShield } from "@appystore/secret-shield";
 
 const shield = new SecretShield({ masking: { strategy: "token" } });
 

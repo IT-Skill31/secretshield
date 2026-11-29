@@ -3,8 +3,17 @@
   "displayName": "SecretShield",
   "description": "%extension.description%",
   "version": "0.1.0",
-  "publisher": "nodesolve",
+  "publisher": "StackAPI",
   "license": "Apache-2.0",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/IT-Skill31/secretshield.git",
+    "directory": "packages/vscode"
+  },
+  "homepage": "https://github.com/IT-Skill31/secretshield#readme",
+  "bugs": {
+    "url": "https://github.com/IT-Skill31/secretshield/issues"
+  },
   "private": true,
   "engines": {
     "vscode": "^1.101.0"
@@ -306,7 +315,7 @@
     "package": "node build.mjs --production && vsce package --no-dependencies --out secretshield.vsix"
   },
   "devDependencies": {
-    "@nodesolve/secret-shield": "workspace:*",
+    "@appystore/secret-shield": "workspace:*",
     "@types/mocha": "10.0.10",
     "@types/node": "22.20.7",
     "@types/vscode": "1.101.0",
