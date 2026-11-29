@@ -3,7 +3,7 @@
   "displayName": "SecretShield",
   "description": "%extension.description%",
   "version": "0.1.0",
-  "publisher": "appystore",
+  "publisher": "StackAPI",
   "license": "Apache-2.0",
   "repository": {
     "type": "git",

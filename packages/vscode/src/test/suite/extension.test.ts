@@ -3,7 +3,7 @@ import { writeFileSync } from "node:fs";
 import path from "node:path";
 import * as vscode from "vscode";
 
-const EXTENSION_ID = "appystore.secretshield-vscode";
+const EXTENSION_ID = "StackAPI.secretshield-vscode";
 // Built at runtime so the repository never contains a credential-like literal.
 const SECRET = ["gh", "p_", "A1b2C3d4E5f6G7h8I9j0K1l2M3n4O5p6Q7r8"].join("");
 const PASSWORD = ["Pw", "9xQz7LmN4kT2!"].join("");
