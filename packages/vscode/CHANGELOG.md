@@ -1,10 +1,17 @@
 # Changelog
 
+## 0.1.3 — 2026-11-29
+
+- First published release. 0.1.0 to 0.1.2 were tagged but never fully published.
+- The VS Code extension is listed as "SecretShield - Redact Secrets for AI" (the name
+  "SecretShield" is used by another Marketplace extension).
+- Release workflow: a preflight check (`pnpm run release:check vX.Y.Z`) catches publishing
+  blockers before anything is published, and every publishing step can be re-run safely.
+
 ## 0.1.2 — 2026-11-29
 
-- First published release. 0.1.0 and 0.1.1 were tagged but never published: npm now requires
-  2FA approval for publishing, so the release workflow stages the packages and a maintainer
-  approves them on npmjs.com.
+- Tagged but not published on the Marketplace (display name taken). npm packages are now staged
+  by the release workflow and approved by a maintainer on npmjs.com with 2FA.
 
 ## 0.1.1 — 2026-11-28
 

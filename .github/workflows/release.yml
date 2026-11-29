@@ -36,16 +36,14 @@ jobs:
       - name: Install dependencies (lockfile must match)
         run: pnpm install --frozen-lockfile
 
-      - name: Verify the tag matches the package versions
-        run: |
-          TAG="${GITHUB_REF_NAME#v}"
-          for pkg in packages/core packages/cli packages/vscode; do
-            VERSION=$(node -p "require('./$pkg/package.json').version")
-            if [ "$VERSION" != "$TAG" ]; then
-              echo "::error::$pkg is $VERSION but the tag is $TAG"
-              exit 1
-            fi
-          done
+      # Fails fast, before anything is published, on every blocker seen so far:
+      # tag/version mismatch, repository.url mismatch (provenance), Marketplace
+      # display name already taken. Also detects targets already published so a
+      # re-run of this job skips them instead of failing. Run it locally first:
+      #   pnpm run release:check v1.2.3
+      - name: Release preflight
+        id: preflight
+        run: node scripts/release-preflight.mjs "$GITHUB_REF_NAME"
 
       - name: Full verification
         run: pnpm run ci
@@ -77,26 +75,44 @@ jobs:
           # granular token WITHOUT 2FA bypass is used to stage. Once trusted
           # publishing works, delete the NPM_TOKEN secret: npm then uses OIDC.
           NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
+          SKIP_CORE: ${{ steps.preflight.outputs.npm_skip_core }}
+          SKIP_CLI: ${{ steps.preflight.outputs.npm_skip_cli }}
         run: |
           npm install -g npm@11.21.3
-          # The "./" prefix is required: npm reads "artifacts/x.tgz" as a GitHub
-          # "owner/repo" shorthand and tries a git clone instead of the file.
-          for tarball in ./artifacts/appystore-secret-shield-[0-9]*.tgz ./artifacts/appystore-secret-shield-cli-*.tgz; do
-            npm stage publish "$tarball" --provenance --access public
-          done
+          set -o pipefail
+          stage() {
+            # The "./" prefix is required: npm reads "artifacts/x.tgz" as a
+            # GitHub "owner/repo" shorthand and tries a git clone instead.
+            local tarball="$1"
+            if ! npm stage publish "$tarball" --provenance --access public 2>&1 | tee stage.log; then
+              # A re-run after a successful staging must not fail the release.
+              if grep -qiE "EPUBLISHCONFLICT|already (been )?staged|exists as a staged" stage.log; then
+                echo "::notice::$tarball is already staged; approve it on npmjs.com."
+              else
+                exit 1
+              fi
+            fi
+          }
+          if [ "$SKIP_CORE" = "true" ]; then echo "core already public, skipped"; else stage ./artifacts/appystore-secret-shield-[0-9]*.tgz; fi
+          if [ "$SKIP_CLI" = "true" ]; then echo "cli already public, skipped"; else stage ./artifacts/appystore-secret-shield-cli-*.tgz; fi
           {
             echo "### npm: approval required"
-            echo "Both packages are staged, not public. Approve them on npmjs.com"
+            echo "Staged packages are not public until approved on npmjs.com"
             echo "(package page, **Staged Packages** tab) with 2FA."
           } >> "$GITHUB_STEP_SUMMARY"
 
       # Marketplace trusted publishing (OIDC): the publisher's policy trusts this
       # repository, workflow and environment, so no Personal Access Token is stored.
-      - name: Package and publish the VS Code extension (trusted publishing)
+      - name: Package the VS Code extension
         run: |
           cd packages/vscode
           node build.mjs --production
           pnpm exec vsce package --no-dependencies --out ../../artifacts/secretshield-${GITHUB_REF_NAME}.vsix
+
+      - name: Publish the VS Code extension (trusted publishing)
+        if: steps.preflight.outputs.vscode_skip != 'true'
+        run: |
+          cd packages/vscode
           pnpm exec vsce publish --oidc --no-dependencies --packagePath ../../artifacts/secretshield-${GITHUB_REF_NAME}.vsix
 
       - name: Create GitHub release with checksums and SBOM
@@ -105,4 +121,9 @@ jobs:
         run: |
           cp sbom.cdx.json artifacts/
           (cd artifacts && sha256sum * > SHA256SUMS.txt)
-          gh release create "$GITHUB_REF_NAME" artifacts/* --title "$GITHUB_REF_NAME" --generate-notes --verify-tag
+          if gh release view "$GITHUB_REF_NAME" >/dev/null 2>&1; then
+            # Re-run: refresh the assets of the existing release.
+            gh release upload "$GITHUB_REF_NAME" artifacts/* --clobber
+          else
+            gh release create "$GITHUB_REF_NAME" artifacts/* --title "$GITHUB_REF_NAME" --generate-notes --verify-tag
+          fi

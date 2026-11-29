@@ -17,7 +17,8 @@
     "format:check": "prettier --check .",
     "docs": "typedoc",
     "scan:self": "node packages/cli/dist/bin.js scan . --fail-on low",
-    "ci": "pnpm run format:check && pnpm run lint && pnpm run typecheck && pnpm run test && pnpm run build"
+    "ci": "pnpm run format:check && pnpm run lint && pnpm run typecheck && pnpm run test && pnpm run build",
+    "release:check": "node scripts/release-preflight.mjs"
   },
   "devDependencies": {
     "@eslint/js": "10.0.1",
