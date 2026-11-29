@@ -5,6 +5,14 @@
 SecretShield detects and masks secrets — API keys, tokens, passwords, private keys, database
 credentials — **locally**, before you paste code or prompts into an AI assistant.
 
+## Install
+
+Search for `StackAPI.secretshield-vscode` in the Extensions view, or run:
+
+```sh
+code --install-extension StackAPI.secretshield-vscode
+```
+
 ## Secure Copy
 
 1. Select a function, or nothing to take the whole file.

@@ -5,15 +5,19 @@
 SecretShield detects and masks secrets — API keys, tokens, passwords, private keys, database
 credentials — in code, files and prompts **locally, before** you share them with an LLM.
 
-> Status: v0.1, not yet published.
+> Status: early release (0.1.x). npm packages are published with
+> [provenance](https://docs.npmjs.com/generating-provenance-statements).
 
-## Packages
+## Install
 
-| Package                                        | Description                                                                 |
-| ---------------------------------------------- | --------------------------------------------------------------------------- |
-| [`@appystore/secret-shield`](packages/core)    | Core engine: detection, redaction, reports (TypeScript, offline)            |
-| [`@appystore/secret-shield-cli`](packages/cli) | `secretshield` command: scan, redact, SARIF reports for CI                  |
-| [`secretshield-vscode`](packages/vscode)       | VS Code extension: Secure Copy, Secure Prompt, diagnostics, workspace scans |
+| Package                                                                                               | Install                                                 | Description                                                      |
+| ----------------------------------------------------------------------------------------------------- | ------------------------------------------------------- | ---------------------------------------------------------------- |
+| [`@appystore/secret-shield`](https://www.npmjs.com/package/@appystore/secret-shield)                  | `npm install @appystore/secret-shield`                  | Core engine: detection, redaction, reports (TypeScript, offline) |
+| [`@appystore/secret-shield-cli`](https://www.npmjs.com/package/@appystore/secret-shield-cli)          | `npx @appystore/secret-shield-cli scan .`               | `secretshield` command: scan, redact, SARIF reports for CI       |
+| [VS Code extension](https://marketplace.visualstudio.com/items?itemName=StackAPI.secretshield-vscode) | `code --install-extension StackAPI.secretshield-vscode` | Secure Copy, Secure Prompt, diagnostics, workspace scans         |
+
+Sources: [packages/core](packages/core), [packages/cli](packages/cli),
+[packages/vscode](packages/vscode).
 
 ## Quick example
 
