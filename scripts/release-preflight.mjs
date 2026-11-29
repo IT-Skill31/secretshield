@@ -38,7 +38,7 @@ async function request(url, init = {}) {
 
 /** Versions already public on npm, or an empty set if the package does not exist yet. */
 async function npmPublishedVersions(name) {
-  const response = await request(`https://registry.npmjs.org/${name.replace("/", "%2F")}`, {
+  const response = await request(`https://registry.npmjs.org/${encodeURIComponent(name)}`, {
     headers: { Accept: "application/vnd.npm.install-v1+json" },
   });
   if (response.status === 404) return new Set();
