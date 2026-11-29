@@ -31,7 +31,6 @@ jobs:
         with:
           node-version: 22
           cache: pnpm
-          registry-url: https://registry.npmjs.org
 
       - name: Install dependencies (lockfile must match)
         run: pnpm install --frozen-lockfile
@@ -69,13 +68,6 @@ jobs:
           pnpm -C packages/cli pack --pack-destination "$PWD/artifacts"
 
       - name: Publish to npm with provenance (trusted publishing, no long-lived token)
-        env:
-          # Bootstrap only: npm requires a package to exist before a trusted
-          # publisher can be attached to it. For the very first release, set a
-          # short-lived granular token as the NPM_TOKEN environment secret, then
-          # configure trusted publishing on npmjs.com and delete the secret.
-          # When the secret is absent, npm authenticates through OIDC.
-          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
         run: |
           npm install -g npm@11.21.3
           # The "./" prefix is required: npm reads "artifacts/x.tgz" as a GitHub
