@@ -2,7 +2,7 @@
 
 All notable changes are documented here. The project follows [Semantic Versioning](https://semver.org/).
 
-## 0.1.0 — Unreleased
+## 0.1.0 — 2026-11-28
 
 ### Core (`@appystore/secret-shield`)
 
