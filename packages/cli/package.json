@@ -1,6 +1,6 @@
 {
   "name": "@appystore/secret-shield-cli",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Command-line scanner for SecretShield: detect and redact secrets locally before sharing code with an LLM.",
   "license": "Apache-2.0",
   "repository": {

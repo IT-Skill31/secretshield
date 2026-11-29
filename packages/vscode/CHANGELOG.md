@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.1.1 — 2026-11-28
+
+- First published release. 0.1.0 was tagged but never published: the release
+  workflow could not locate the npm tarballs.
+
 ## 0.1.0 — 2026-11-28
 
 - Initial release: Secure Copy, Secure Prompt, Redact Selection, Preview Redaction.

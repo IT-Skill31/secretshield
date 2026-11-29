@@ -78,7 +78,9 @@ jobs:
           NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
         run: |
           npm install -g npm@11.21.3
-          for tarball in artifacts/appystore-secret-shield-[0-9]*.tgz artifacts/appystore-secret-shield-cli-*.tgz; do
+          # The "./" prefix is required: npm reads "artifacts/x.tgz" as a GitHub
+          # "owner/repo" shorthand and tries a git clone instead of the file.
+          for tarball in ./artifacts/appystore-secret-shield-[0-9]*.tgz ./artifacts/appystore-secret-shield-cli-*.tgz; do
             npm publish "$tarball" --provenance --access public
           done
 

@@ -2,6 +2,13 @@
 
 All notable changes are documented here. The project follows [Semantic Versioning](https://semver.org/).
 
+## 0.1.1 — 2026-11-28
+
+- First published release. 0.1.0 was tagged but never published: the release
+  workflow could not locate the npm tarballs.
+- Files are now opened before they are checked, removing a check-then-use race (CodeQL
+  `js/file-system-race`) in file scanning and in the CLI `--rules` loader.
+
 ## 0.1.0 — 2026-11-28
 
 ### Core (`@appystore/secret-shield`)
