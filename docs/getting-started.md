@@ -28,7 +28,15 @@ Use `--format sarif --output secretshield.sarif` to upload results to GitHub cod
 
 ## VS Code
 
-Install **SecretShield** from the Marketplace, select code and run **SecretShield: Secure Copy**
+Install
+[**SecretShield - Redact Secrets for AI**](https://marketplace.visualstudio.com/items?itemName=StackAPI.secretshield-vscode)
+from the Marketplace (extension ID `StackAPI.secretshield-vscode`), or run:
+
+```sh
+code --install-extension StackAPI.secretshield-vscode
+```
+
+Then select code and run **SecretShield: Secure Copy**
 (`Ctrl+Alt+Shift+C`). Review the redacted preview, confirm, and paste into your assistant.
 
 ## What to do when a secret is found
