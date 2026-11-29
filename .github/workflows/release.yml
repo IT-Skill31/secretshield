@@ -79,6 +79,7 @@ jobs:
           SKIP_CLI: ${{ steps.preflight.outputs.npm_skip_cli }}
         run: |
           npm install -g npm@11.21.3
+          set -o pipefail
           stage() {
             # The "./" prefix is required: npm reads "artifacts/x.tgz" as a
             # GitHub "owner/repo" shorthand and tries a git clone instead.
